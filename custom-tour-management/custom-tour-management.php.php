@@ -2395,159 +2395,6 @@ if (!class_exists('CTS_Pricing_Engine')) {
     }
 }
 
-/**
- * 3. AJAX: CALCULATE PRICE
- */
-if (!function_exists('cts_calculate_frontend_price')) {
-    add_action('wp_ajax_cts_calculate_frontend_price', 'cts_calculate_frontend_price');
-    add_action('wp_ajax_nopriv_cts_calculate_frontend_price', 'cts_calculate_frontend_price');
-
-    function cts_calculate_frontend_price() {
-        check_ajax_referer('cts_ajax_nonce', 'nonce');
-        
-        $pid = intval($_POST['post_id']);
-        $adults = intval($_POST['adults']);
-        $children = intval($_POST['children']);
-        $infants = intval($_POST['infants'] ?? 0);
-        $selected_tier = sanitize_text_field($_POST['tier_key']);
-        $date = sanitize_text_field($_POST['start_date']);
-        $v_id = intval($_POST['vehicle_id'] ?? 0);
-
-        // Fallback for ages if not passed (though frontend should pass it)
-        // For simple matrix we might assume all kids are 4-12
-        $child_ages = [];
-        if ($children > 0) {
-             for($i=0; $i<$children; $i++) $child_ages[] = 8; // Default to 'Kid'
-        }
-
-        if ($v_id === 0) {
-            $v_posts = get_posts(['post_type'=>'vehicle', 'numberposts'=>1, 'fields'=>'ids']);
-            $v_id = !empty($v_posts) ? $v_posts[0] : 0;
-        }
-
-        $itinerary = get_post_meta($pid, '_tour_itinerary_data', true);
-        if (!$itinerary) { wp_send_json_error(['message' => 'Itinerary data missing']); return; }
-
-        $build_plan = function($target_tier) use ($itinerary, $date) {
-            $plan = [];
-            foreach($itinerary as $day) {
-                $raw_data = [
-                    'hotel_mid_range' => $day['hotel_mid_range'] ?? 0,
-                    'hotel_luxury'    => $day['hotel_luxury'] ?? 0,
-                    'hotel_budget'    => $day['hotel_budget'] ?? 0,
-                    'activities'      => $day['activities'] ?? []
-                ];
-                $hid = $day[$target_tier] ?? 0;
-                if(is_array($hid)) $hid = $hid[0] ?? 0;
-                if ($hid > 0) $raw_data[$target_tier] = $hid;
-                
-                $plan[] = [
-                    'date' => $date,
-                    'destination_id' => $day['destination_id'] ?? 0,
-                    'raw' => $raw_data
-                ];
-            }
-            return $plan;
-        };
-
-        $main_plan = $build_plan($selected_tier);
-
-        $res = CTS_Pricing_Engine::generate_quote([
-            'adults' => $adults, 'children' => $children, 'infants' => $infants,
-            'vehicle_id' => $v_id, 'itinerary_daily_plan' => $main_plan, 'tier_key' => $selected_tier, 'tour_id' => $pid,
-            'child_ages' => $child_ages
-        ]);
-
-        wp_send_json_success([
-            'total_cost' => number_format($res['total']),
-            'adult_cost' => number_format($res['adult_pps']),
-            'child_cost' => number_format($res['child_pps'])
-        ]);
-    }
-}
-
-/**
- * 4. CLIENT SAVE QUOTE (Dashboard)
- */
-if (!function_exists('cts_client_save_quote')) {
-    add_action('wp_ajax_cts_client_save_quote', 'cts_client_save_quote');
-    add_action('wp_ajax_nopriv_cts_client_save_quote', 'cts_client_save_quote');
-
-    function cts_client_save_quote() {
-        check_ajax_referer('cts_ajax_nonce', 'nonce');
-        if (!is_user_logged_in()) wp_send_json_error(['message' => 'Please login to save.']);
-
-        $uid = get_current_user_id();
-        // Sanitization
-        $start_date_str = sanitize_text_field($_POST['start_date']);
-        $days_count = intval($_POST['days']);
-        $adults = intval($_POST['adults']);
-        $children = intval($_POST['kids']);
-        $selected_vehicle_id = intval($_POST['vehicle_id'] ?? 0);
-        $child_ages = isset($_POST['child_ages']) ? array_map('intval', $_POST['child_ages']) : [];
-
-        // Fallback for vehicle
-        if ($selected_vehicle_id === 0) {
-            $v_posts = get_posts(['post_type'=>'vehicle', 'numberposts'=>1, 'fields'=>'ids']);
-            $selected_vehicle_id = !empty($v_posts) ? $v_posts[0] : 0;
-        }
-
-        $itinerary = isset($_POST['itinerary']) ? $_POST['itinerary'] : [];
-
-        // Run Calculation
-        $calc_args = [
-            'adults' => $adults, 'children' => $children, 'days' => $days_count,
-            'start_date' => $start_date_str, 'vehicle_id' => $selected_vehicle_id,
-            'markup' => null, 'itinerary' => $itinerary, 'child_ages' => $child_ages
-        ];
-
-        $math = CTS_Calculator::calculate($calc_args);
-        
-        // Save Quote
-        $quote_id = 'CQ-' . strtoupper(substr(md5(uniqid()), 0, 6));
-        $client_name = wp_get_current_user()->display_name;
-        
-        $pdf_link = add_query_arg(['cts_doc_type' => 'client_quote', 'qid' => $quote_id, 'uid' => $uid], home_url('/print-itinerary/'));
-        $wa_link = 'https://wa.me/?text=' . urlencode("New Safari Request: $quote_id");
-
-        $new_quote = [
-            'id' => $quote_id, 'tour_title' => 'Custom Safari Plan', 'client_name' => $client_name,
-            'date' => $start_date_str, 'total' => $math['total'], 'pp_adult' => $math['pp_adult'], 'pp_child' => $math['pp_child'],
-            'status' => 'pending', 'created_at' => current_time('timestamp'),
-            'rows' => $itinerary, 'days' => $days_count, 'adults' => $adults, 'children' => $children,
-            'vehicle_id' => $selected_vehicle_id, 'pdf_link' => $pdf_link, 'wa_link' => $wa_link,
-            // Save logic details for future reference
-            'rooming_note' => $math['rooming_note'],
-            'vehicles_used' => $math['vehicles_used']
-        ];
-
-        $existing_quotes = get_user_meta($uid, '_cts_saved_quotes', true) ?: [];
-        array_unshift($existing_quotes, $new_quote);
-        update_user_meta($uid, '_cts_saved_quotes', array_slice($existing_quotes, 0, 50));
-
-        $sent = false;
-        if(function_exists('cts_send_quote_email_to_client')) {
-             $sent = cts_send_quote_email_to_client($quote_id, $uid, $new_quote);
-        }
-
-        // ✅ DATA RESPONSE updated to include Rooming & Vehicles
-        wp_send_json_success([
-            'total' => number_format($math['total']),
-            'pp_adult' => number_format($math['pp_adult']),
-            'pp_child' => number_format($math['pp_child']),
-            'rooming'  => $math['rooming_note'],
-            'vehicles' => $math['vehicles_used'],
-            'pdf_link' => $pdf_link,
-            'quote_id' => $quote_id,
-            'email_sent' => $sent,
-            'email_message' => $sent ? 'Sent to email' : 'Email failed'
-        ]);
-    }
-}
-/* ==========================================================================
-   FIXED: HOTEL LOADER (With Last Day Drop-off Logic)
-   Paste this into urban-jay-core.php, replacing the previous version
-   ========================================================================== */
 if (!function_exists('cts_get_front_hotels_fixed')) {
     // Hooks
     remove_action('wp_ajax_cts_get_front_hotels', 'cts_get_front_hotels');
@@ -2563,7 +2410,7 @@ if (!function_exists('cts_get_front_hotels_fixed')) {
 
         $post_id = intval($_POST['post_id']);
         $tier_key = sanitize_text_field($_POST['tier_key']); // e.g., 'hotel_luxury'
-        
+
         // Convert 'hotel_mid_range' -> 'mid-range' for the taxonomy query
         $tier_slug = str_replace('hotel_', '', $tier_key);
         $tier_slug = str_replace('_', '-', $tier_slug);
@@ -2588,15 +2435,15 @@ if (!function_exists('cts_get_front_hotels_fixed')) {
 
         foreach ($itinerary as $k => $day) {
             $dest_id = $day['destination_id'] ?? 0;
-            
+
             // Get the default hotel specific to this tier from the backend data
             // This ensures if you picked "Luxury", we try to pre-select the "Luxury" hotel set in the tour builder
             $raw_default = $day[$tier_key] ?? 0;
             $current_tier_default_hid = is_array($raw_default) ? ($raw_default[0]??0) : $raw_default;
 
             if (!$current_group || $current_group['dest_id'] != $dest_id) {
-                if ($current_group) $grouped_itinerary[] = $current_group; 
-                
+                if ($current_group) $grouped_itinerary[] = $current_group;
+
                 $current_group = [
                     'dest_id' => $dest_id,
                     'start_day' => $k,
@@ -2607,7 +2454,7 @@ if (!function_exists('cts_get_front_hotels_fixed')) {
                 $current_group['end_day'] = $k;
             }
         }
-        if ($current_group) $grouped_itinerary[] = $current_group; 
+        if ($current_group) $grouped_itinerary[] = $current_group;
 
         // 4. Generate HTML
         $html = '<div class="cts-custom-hotels">';
@@ -2615,7 +2462,7 @@ if (!function_exists('cts_get_front_hotels_fixed')) {
 
         foreach ($grouped_itinerary as $group) {
             $is_last_group = ($group['end_day'] == $last_day_index);
-            
+
             // Logic for Labels
             if ($group['dest_id']) {
                 $term = get_term($group['dest_id']);
@@ -2624,8 +2471,8 @@ if (!function_exists('cts_get_front_hotels_fixed')) {
                 $dest_name = 'Departure';
             }
 
-            $label = ($group['start_day'] == $group['end_day']) 
-                ? "Day {$group['start_day']}: $dest_name" 
+            $label = ($group['start_day'] == $group['end_day'])
+                ? "Day {$group['start_day']}: $dest_name"
                 : "Day {$group['start_day']} - {$group['end_day']}: $dest_name";
 
             $field_name = "custom_hotel_group[{$group['start_day']}_{$group['end_day']}]";
@@ -2639,10 +2486,10 @@ if (!function_exists('cts_get_front_hotels_fixed')) {
                 $html .= $dropoff_options;
                 $html .= '</select>';
                 $html .= '</div>';
-            } 
+            }
             elseif ($group['dest_id']) {
                 // NORMAL DAY: Show Hotels (FILTERED BY TIER)
-                
+
                 $args = [
                     'post_type' => 'accommodation',
                     'numberposts' => -1,
@@ -2662,19 +2509,19 @@ if (!function_exists('cts_get_front_hotels_fixed')) {
                     'orderby' => 'title',
                     'order' => 'ASC'
                 ];
-                
+
                 $hotels = get_posts($args);
 
                 if ($hotels) {
                     $html .= '<div style="margin-bottom:12px;">';
                     $html .= '<label style="font-size:11px; display:block; color:#555; font-weight:600; margin-bottom:3px;">' . esc_html($label) . '</label>';
                     $html .= '<select name="' . esc_attr($field_name) . '" class="cts-input" style="margin:0; padding:6px; font-size:12px; height:auto;">';
-                    
+
                     foreach ($hotels as $h) {
                         $selected = ($h->ID == $group['default_hid']) ? 'selected' : '';
                         $html .= '<option value="' . $h->ID . '" ' . $selected . '>' . esc_html($h->post_title) . '</option>';
                     }
-                    
+
                     $html .= '</select>';
                     $html .= '</div>';
                 } else {
@@ -2691,9 +2538,6 @@ if (!function_exists('cts_get_front_hotels_fixed')) {
         wp_send_json_success(['html' => $html]);
     }
 }
-
-/* ==========================================================================
-   FIXED: CALCULATOR HANDLER (Clean Display - No Price Breakdown Table)
    ========================================================================== */
 if (!function_exists('cts_calculate_frontend_price_fixed')) {
 
@@ -5916,114 +5760,6 @@ function cts_render_quote_card_real_time($q, $index) {
 }
 
 // E. AJAX HANDLERS FOR DASHBOARD (Merged with your real-time handlers)
-add_action('wp_ajax_cts_custom_login', 'cts_custom_login_handler');
-add_action('wp_ajax_nopriv_cts_custom_login', 'cts_custom_login_handler');
-function cts_custom_login_handler() {
-    check_ajax_referer('cts_ajax_nonce', 'security'); // CHANGED
-
-    $creds = array(
-        'user_login'    => sanitize_user($_POST['log']),
-        'user_password' => $_POST['pwd'],
-        'remember'      => true
-    );
-
-    $user = wp_signon($creds, is_ssl());
-
-    if (is_wp_error($user)) {
-        wp_send_json_error(array('message' => 'Invalid email or password'));
-    }
-
-    // ✅ Redirect immediately based on role
-    $redirect = home_url('/my-dashboard/');
-    $roles = (array) $user->roles;
-    if (in_array('travel_agent', $roles, true) || in_array('administrator', $roles, true)) {
-        $redirect = home_url('/agent-portal/');
-    }
-
-    wp_send_json_success(['redirect' => $redirect]);
-}
-
-add_action('wp_ajax_cts_register_user', 'cts_register_user_handler');
-add_action('wp_ajax_nopriv_cts_register_user', 'cts_register_user_handler');
-function cts_register_user_handler() {
-    // First check if nonce exists
-    if (!isset($_POST['nonce'])) {
-        wp_send_json_error(array('message' => 'Security token missing.'));
-    }
-    
-    $nonce = sanitize_text_field($_POST['nonce']);
-    
-    // Verify nonce with correct action
-    if (!wp_verify_nonce($nonce, 'cts_ajax_nonce')) { // CHANGED
-        wp_send_json_error(array('message' => 'Security check failed. Please refresh the page.'));
-    }
-    
-    $email = sanitize_email($_POST['email']);
-    $password = sanitize_text_field($_POST['password']);
-    $name = sanitize_text_field($_POST['name']);
-    $phone = sanitize_text_field($_POST['phone']);
-    
-    // Validate inputs
-    if (!is_email($email)) {
-        wp_send_json_error(array('message' => 'Please enter a valid email address.'));
-    }
-    
-    if (strlen($password) < 6) {
-        wp_send_json_error(array('message' => 'Password must be at least 6 characters long.'));
-    }
-    
-    if (username_exists($email) || email_exists($email)) {
-        wp_send_json_error(array('message' => 'Email already registered. Please use a different email or login.'));
-    }
-    
-    $user_id = wp_create_user($email, $password, $email);
-    
-    if (is_wp_error($user_id)) {
-        wp_send_json_error(array('message' => $user_id->get_error_message()));
-    }
-    
-       // Update user
-    wp_update_user(array(
-        'ID'           => $user_id,
-        'display_name' => $name,
-        'first_name'   => $name
-    ));
-
-    // Save phone + company if provided
-    update_user_meta($user_id, 'phone_number', $phone);
-
-    $user_type = isset($_POST['user_type']) ? sanitize_text_field($_POST['user_type']) : 'traveler';
-    $company_name = isset($_POST['company_name']) ? sanitize_text_field($_POST['company_name']) : '';
-
-    // Set role
-    if ($user_type === 'agent') {
-        $uobj = new WP_User($user_id);
-        $uobj->set_role('travel_agent');
-        if (!empty($company_name)) update_user_meta($user_id, 'agent_company', $company_name);
-
-        // Agents go to agent portal (but still can be pending approval if you use lock logic elsewhere)
-        update_user_meta($user_id, '_cts_account_status', 'pending');
-        $redirect = home_url('/agent-portal/');
-    } else {
-        $uobj = new WP_User($user_id);
-        $uobj->set_role('traveler');
-
-        // Travelers default pending (your lock logic uses this)
-        update_user_meta($user_id, '_cts_account_status', 'pending');
-        $redirect = home_url('/my-dashboard/');
-    }
-
-    // Auto-login after signup
-    wp_set_current_user($user_id);
-    wp_set_auth_cookie($user_id, true);
-
-    wp_send_json_success([
-        'message'  => 'Account created successfully! Redirecting...',
-        'redirect' => $redirect
-    ]);
-}
-
-/**
  * PROFILE UPDATE (Client Dashboard)
  */
 add_action('wp_ajax_cts_update_profile', 'cts_update_profile_handler');
