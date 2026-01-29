@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7-Day Masai Mara Migration | Safari Tours</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dashicons/4.6.3/css/dashicons.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"></script>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="index.html" class="logo">Safari<span style="color:#222">Tours</span></a>
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="#">Destinations</a>
+                <a href="#">Packages</a>
+                <a href="#">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="cts-wrapper">
+        <div class="cts-hero">
+            <img src="https://images.unsplash.com/photo-1547471080-7541f6557025?ixlib=rb-1.2.1&auto=format&fit=crop&w=1600&q=80" alt="Masai Mara">
+            <div class="cts-hero-overlay">
+                <h1>7-Day Masai Mara Migration</h1>
+                <div class="cts-meta-pills">
+                    <div class="cts-pill">
+                        <span class="dashicons dashicons-clock"></span> 7 Days
+                    </div>
+                    <div class="cts-pill">
+                        <span class="dashicons dashicons-location"></span> Masai Mara, Lake Nakuru
+                    </div>
+                    <div class="cts-pill">
+                        <span class="dashicons dashicons-money"></span> From $1,250
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cts-grid">
+            <div class="cts-main">
+                <div class="cts-tabs">
+                    <button class="cts-tab-btn active" data-target="overview">Overview</button>
+                    <button class="cts-tab-btn" data-target="itinerary">Itinerary</button>
+                    <button class="cts-tab-btn" data-target="gallery">Gallery</button>
+                    <button class="cts-tab-btn" data-target="inclusions">Inclusions</button>
+                </div>
+
+                <div id="overview" class="cts-tab-pane active">
+                    <h3 style="color:#2c3e50; margin-top:0;">Tour Highlights</h3>
+                    <div style="line-height:1.8; color:#555; font-size:16px;">
+                        <p>Experience the thrill of the Great Wildebeest Migration in the world-famous Masai Mara. This 7-day safari takes you through the heart of Kenya's wildlife sanctuaries, offering unparalleled game viewing opportunities.</p>
+                        <p>You will also visit Lake Nakuru National Park, known for its flamingos and rhinos. Our expert guides will ensure you have the adventure of a lifetime, staying in comfortable mid-range or luxury lodges.</p>
+                    </div>
+                    <div style="height: 400px; width: 100%; background: #eee; margin-top:30px; border-radius:8px; overflow:hidden; position: relative;" id="safari-map">
+                        <!-- Mock Map Placeholder -->
+                        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #e0e0e0; color: #888;">
+                            Interactive Map Placeholder (Leaflet.js)
+                        </div>
+                    </div>
+                </div>
+
+                <div id="itinerary" class="cts-tab-pane">
+                    <h3 style="color:#2c3e50; margin-top:0;">Daily Schedule</h3>
+
+                    <!-- Day 1 -->
+                    <div class="cts-day-row">
+                        <div class="cts-day-num">Day 1</div>
+                        <div class="cts-day-content">
+                            <img src="https://images.unsplash.com/photo-1595240226871-778844426558?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="cts-day-img">
+                            <h4 style="margin-top:0; font-size:20px;">Arrival in Nairobi & Transfer to Lake Nakuru</h4>
+                            <div style="font-size:15px; line-height:1.6; color:#555;">
+                                <p>Pick up from Jomo Kenyatta International Airport or your hotel in Nairobi. Briefing by your guide and departure for Lake Nakuru National Park. Arrive in time for lunch at your lodge.</p>
+                                <p>Afternoon game drive along the lake shores to see flamingos, pelicans, and possibly white rhinos.</p>
+                            </div>
+                            <div class="cts-day-meta">
+                                <span><span class="dashicons dashicons-building"></span> <strong>Accommodation:</strong> Lake Nakuru Sopa Lodge</span>
+                                <span><span class="dashicons dashicons-food"></span> <strong>Meal Plan:</strong> L, D</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Day 2 -->
+                    <div class="cts-day-row">
+                        <div class="cts-day-num">Day 2</div>
+                        <div class="cts-day-content">
+                            <img src="https://images.unsplash.com/photo-1549366021-9f761d450615?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="cts-day-img">
+                            <h4 style="margin-top:0; font-size:20px;">Drive to Masai Mara Game Reserve</h4>
+                            <div style="font-size:15px; line-height:1.6; color:#555;">
+                                <p>After breakfast, depart for the legendary Masai Mara Game Reserve. The drive takes you through the Great Rift Valley with breathtaking views.</p>
+                                <p>Arrive for lunch. Afternoon game drive in search of the Big Five.</p>
+                            </div>
+                            <div class="cts-day-meta">
+                                <span><span class="dashicons dashicons-building"></span> <strong>Accommodation:</strong> Mara Sopa Lodge</span>
+                                <span><span class="dashicons dashicons-food"></span> <strong>Meal Plan:</strong> FB</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Day 3 -->
+                    <div class="cts-day-row">
+                        <div class="cts-day-num">Day 3</div>
+                        <div class="cts-day-content">
+                            <img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="cts-day-img">
+                            <h4 style="margin-top:0; font-size:20px;">Full Day in Masai Mara</h4>
+                            <div style="font-size:15px; line-height:1.6; color:#555;">
+                                <p>Spend the entire day exploring the vast plains of the Masai Mara. Optional balloon safari at sunrise (extra cost). Picnic lunch in the bush.</p>
+                            </div>
+                            <div class="cts-day-meta">
+                                <span><span class="dashicons dashicons-building"></span> <strong>Accommodation:</strong> Mara Sopa Lodge</span>
+                                <span><span class="dashicons dashicons-food"></span> <strong>Meal Plan:</strong> FB</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="gallery" class="cts-tab-pane">
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                        <a href="https://images.unsplash.com/photo-1547471080-7541f6557025" data-fancybox="tour-gallery" style="display:block; height:200px; overflow:hidden; border-radius:8px;">
+                            <img src="https://images.unsplash.com/photo-1547471080-7541f6557025?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" style="width:100%; height:100%; object-fit:cover;">
+                        </a>
+                        <a href="https://images.unsplash.com/photo-1516426122078-c23e76319801" data-fancybox="tour-gallery" style="display:block; height:200px; overflow:hidden; border-radius:8px;">
+                            <img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" style="width:100%; height:100%; object-fit:cover;">
+                        </a>
+                        <a href="https://images.unsplash.com/photo-1534177616072-ef7dc12044f9" data-fancybox="tour-gallery" style="display:block; height:200px; overflow:hidden; border-radius:8px;">
+                            <img src="https://images.unsplash.com/photo-1534177616072-ef7dc12044f9?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" style="width:100%; height:100%; object-fit:cover;">
+                        </a>
+                        <a href="https://images.unsplash.com/photo-1523805009345-7448845a9e53" data-fancybox="tour-gallery" style="display:block; height:200px; overflow:hidden; border-radius:8px;">
+                            <img src="https://images.unsplash.com/photo-1523805009345-7448845a9e53?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" style="width:100%; height:100%; object-fit:cover;">
+                        </a>
+                        <a href="https://images.unsplash.com/photo-1551009175-8a68da93d5f9" data-fancybox="tour-gallery" style="display:block; height:200px; overflow:hidden; border-radius:8px;">
+                            <img src="https://images.unsplash.com/photo-1551009175-8a68da93d5f9?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" style="width:100%; height:100%; object-fit:cover;">
+                        </a>
+                        <a href="https://images.unsplash.com/photo-1575550959106-5a7defe28b56" data-fancybox="tour-gallery" style="display:block; height:200px; overflow:hidden; border-radius:8px;">
+                            <img src="https://images.unsplash.com/photo-1575550959106-5a7defe28b56?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" style="width:100%; height:100%; object-fit:cover;">
+                        </a>
+                    </div>
+                </div>
+
+                <div id="inclusions" class="cts-tab-pane">
+                    <div class="cts-inc-grid">
+                        <div class="cts-inc-box" style="background:#f0fdf4; padding:20px; border-radius:8px; border:1px solid #bbf7d0;">
+                            <h4 style="color:#166534; margin-top:0;">Included</h4>
+                            <ul>
+                                <li>All Park Entrance Fees</li>
+                                <li>Full Board Accommodation</li>
+                                <li>Game Drives in 4x4 Land Cruiser</li>
+                                <li>Services of a professional guide</li>
+                                <li>Airport Transfers</li>
+                                <li>Drinking water during safari</li>
+                            </ul>
+                        </div>
+                        <div class="cts-exc-box" style="background:#fef2f2; padding:20px; border-radius:8px; border:1px solid #fecaca;">
+                            <h4 style="color:#991b1b; margin-top:0;">Excluded</h4>
+                            <ul>
+                                <li>International Flights</li>
+                                <li>Visa Fees</li>
+                                <li>Tips and Gratuities</li>
+                                <li>Alcoholic Drinks</li>
+                                <li>Laundry</li>
+                                <li>Travel Insurance</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cts-sidebar" id="cts-main-sidebar">
+                <div class="cts-card">
+                    <span class="cts-mobile-close" onclick="toggleMobileSidebar()">&times;</span>
+
+                    <h3 style="margin-top:0; text-align:center; color:#2c3e50;">Get a Quote</h3>
+                    <hr style="margin:15px 0; border:0; border-top:1px solid #eee;">
+
+                    <form id="cts-calc-form">
+                        <label class="cts-label">Travel Date</label>
+                        <input type="date" name="start_date" id="cts_date" class="cts-input" required>
+
+                        <label class="cts-label">Accommodation Level</label>
+                        <select name="tier_key" id="cts_tier_select" class="cts-input">
+                            <option value="">-- Select Tier --</option>
+                            <option value="luxury">Luxury</option>
+                            <option value="mid-range" selected>Mid-Range</option>
+                            <option value="budget">Budget</option>
+                        </select>
+
+                        <div style="display:flex; gap:10px;">
+                            <div style="flex:1;">
+                                <label class="cts-label">Adults</label>
+                                <select name="adults" id="cts_adults" class="cts-input">
+                                    <option value="1">1</option>
+                                    <option value="2" selected>2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                </select>
+                            </div>
+                            <div style="flex:1;">
+                                <label class="cts-label">Children</label>
+                                <select name="children" id="cts_children" class="cts-input">
+                                    <option value="0">0</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="cts-ages-wrap" style="display:none; background:#f5f5f5; padding:10px; margin-bottom:15px; border-radius:4px;">
+                            <label class="cts-label" style="color:#d35400;">Child Ages:</label>
+                            <div id="cts-ages-grid" style="display:grid; grid-template-columns: 1fr 1fr; gap:5px;"></div>
+                        </div>
+
+                        <label class="cts-label">Vehicle</label>
+                        <select name="vehicle_id" class="cts-input">
+                            <option value="1">4x4 Safari Land Cruiser</option>
+                            <option value="2">Safari Minivan</option>
+                        </select>
+
+                        <button type="submit" class="cts-btn btn-calc">Calculate Price</button>
+                    </form>
+
+                    <div class="cts-results" id="cts-result-box">
+                        <div style="text-align:center; margin-bottom:15px;">
+                            <span style="font-size:12px; color:#777; text-transform:uppercase;">Estimated Total</span><br>
+                            <span class="cts-total-display" id="disp_total">$0</span>
+                            <div style="font-size:13px; color:#555;">PPS: <span id="disp_adult">$0</span></div>
+                            <div style="font-size:12px; color:#999;" id="child_info_line"></div>
+                        </div>
+
+                        <button type="button" class="cts-btn btn-book" id="btn-book-now">
+                            <span class="dashicons dashicons-pdf"></span> Save Quote & View Itinerary
+                        </button>
+                    </div>
+
+                    <hr style="margin:20px 0; border:0; border-top:1px solid #eee;">
+
+                    <a href="#" class="cts-btn btn-wa">
+                        <span class="dashicons dashicons-whatsapp"></span> WhatsApp Inquiry
+                    </a>
+                    <a href="#" class="cts-btn btn-em">
+                        <span class="dashicons dashicons-email"></span> Email Inquiry
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cts-mobile-book-bar">
+        <button onclick="toggleMobileSidebar()" class="cts-btn btn-book" style="margin-bottom:0; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+            Book / Calculate Price (From $1,250)
+        </button>
+    </div>
+
+    <footer class="footer">
+        <div class="cts-wrapper">
+            &copy; 2023 Safari Tours Demo. All Rights Reserved. <br>
+            Designed with Custom Tour Management System.
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Init Map
+        document.addEventListener('DOMContentLoaded', function() {
+            if(document.getElementById('safari-map')) {
+                // Mock map init if needed, or stick to placeholder
+            }
+            if(typeof Fancybox !== 'undefined') Fancybox.bind("[data-fancybox]", {});
+        });
+    </script>
+</body>
+</html>
