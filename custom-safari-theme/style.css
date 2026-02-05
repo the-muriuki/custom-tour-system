@@ -1,0 +1,152 @@
+/*
+Theme Name: Custom Safari Theme
+Author: Jules
+Description: A custom theme for safari tour management.
+Version: 1.0
+*/
+
+:root {
+    --primary-color: #846429;
+    --secondary-color: #2c3e50;
+    --font-heading: 'Playfair Display', serif;
+    --font-body: 'Inter', sans-serif;
+}
+
+body {
+    font-family: var(--font-body);
+    color: #333;
+    line-height: 1.6;
+    margin: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: var(--secondary-color);
+}
+
+a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Header */
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid #eee;
+    padding: 20px 0;
+}
+.site-header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.site-branding a {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+/* Footer */
+.site-footer {
+    background: var(--secondary-color);
+    color: #fff;
+    padding: 40px 0;
+    margin-top: 50px;
+    text-align: center;
+}
+
+/* Hero */
+.hero {
+    background: var(--secondary-color);
+    color: #fff;
+    padding: 100px 0;
+    text-align: center;
+}
+.hero h1 {
+    color: #fff;
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+.hero p {
+    font-size: 20px;
+    max-width: 600px;
+    margin: 0 auto 30px;
+}
+.button {
+    background: var(--primary-color);
+    color: #fff;
+    padding: 15px 30px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+/* Tours */
+.tour-section {
+    padding: 80px 20px;
+}
+.tour-section h2 {
+    text-align: center;
+    margin-bottom: 50px;
+}
+.tour-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 30px;
+}
+.tour-card {
+    border: 1px solid #eee;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: transform 0.3s;
+}
+.tour-thumb {
+    height: 200px;
+    overflow: hidden;
+}
+.tour-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.tour-content {
+    padding: 20px;
+}
+.tour-days {
+    font-size: 12px;
+    color: var(--primary-color);
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+.tour-title {
+    font-size: 18px;
+    margin: 0 0 10px;
+    line-height: 1.4;
+}
+.tour-title a {
+    color: var(--secondary-color);
+}
+.tour-excerpt {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 15px;
+}
+.tour-link {
+    color: var(--primary-color);
+    font-weight: bold;
+    font-size: 14px;
+}
+
+/* Post */
+.post-article {
+    margin-bottom: 40px;
+}
+.content-padding {
+    padding-top: 40px;
+}
